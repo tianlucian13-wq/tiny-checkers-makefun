@@ -1,101 +1,106 @@
-# Checkers PVS+LMR+TT
-import gc,json,os,urllib.request as U
-gc.disable()
-M=10**5;C=0x707070;D=C<<5;F=65535;R=range(32);B=[1<<i for i in R];CR=15<<28,15
-bc,bl=int.bit_count,int.bit_length;J=tuple([[]for _ in R]for _ in"012");mp,kp=[],[]
-for s in R:
- r=s>>2;f=s%4*2+(r&1)
- mp+=(0,0,2,4,7,11,16,0)[r]+3*(1<r<6>f>1)-(f in(0,7))+8*(s in(1,3))+4*(s==2),
- kp+=3*(min(f,7-f)+min(r,7-r))-6,
- for dr in 1,-1:
-  for df in-1,1:
-   x,y=r+2*dr,f+2*df
-   if 0<=x<8>y>=0:l=x*4+(y>>1);t=B[(r+dr)*4+(f+df>>1)],l,B[l];J[2][s]+=t,;J[dr<0][s]+=t,
+import json,os,urllib.request as ur
+F=65535;U=2**32-1;A=235802126;D=A<<3;R=15<<28,15;B=[1<<i for i in range(32)];L=int.bit_length;C=int.bit_count;M=10**5;T={}
 def mk(a):
  t=[0]
  for v in a:t+=[x+v for x in t]
  return t
-X,Q,Y,O,Z,L=map(mk,(mp[:16],mp[16:],mp[:15:-1],mp[15::-1],kp[:16],kp[16:]))
-T={}
-def ek(v):
- p=[(ord(v[i+1])-49,ord(v[i])-97)for i in range(0,len(v),2)];c=0
- for(r,f),(x,y)in zip(p,p[1:]):c|=(abs(r-x)==2)*B[(r+x>>1)*4+(f+y>>2)]
- a,b=p[0],p[-1];return a[0]*4+(a[1]>>1)|(b[0]*4+(b[1]>>1))<<5|c<<10
-def gj(z,q,j,c,h,k,r,o):
- a=0
- for m,l,b in j[q]:
-  if h&m and not c&b:
-   a=1;n=k|m
-   if b&r:v=z|l<<5|n<<10;v in o or o.append(v)
-   else:gj(z,l,j,c^m,h^m,n,r,o)
- if not a and k:v=z|q<<5|k<<10;v in o or o.append(v)
-def search(b,w,k,sd,q,gp,bud=26000):
- len(T)>2e5 and T.clear()
- k0,k1,ht=[0]*100,[0]*100,([0]*1024,[0]*1024);nd=lm=ab=rm=0
- def S(b,w,k,s,q,g,d,a,t,p):
-  nonlocal nd,ab,rm
-  nd+=1
-  if nd>=lm or q>39:ab|=nd>=lm;return 0
-  oc=b|w;E=~oc&2**32-1;h,u,n=(b,w&k,w)if s else(w,b,b&k);x,y=h&C,h&D
-  j=(u and((E>>5&x)>>4|(E>>4&x)>>3|(E>>4&y)>>5|(E>>3&y)>>4)&u)|(n and((E<<4&x)<<5|(E<<3&x)<<4|(E<<5&y)<<4|(E<<4&y)<<3)&n)
-  if not j:
-   qs=((E>>4&u,E>>3&(D|14)&u,E>>5&C&u)if u else(0,0,0))+((E<<4&n,E<<3&(C<<8|112)&n,E<<5&D&n)if n else(0,0,0))
-   if not any(qs):return p-M
-  if g>399:return 0
-  if p>95 or not j and d<1:
-   c,e=bc(b),bc(w);K,W=b&k,w&k;m,n=b^K,w^W;z=100*(c-e)+30*(bc(K)-bc(W))
-   v=z+X[m&F]+Q[m>>16]-Y[n&F]-O[n>>16]+Z[K&F]+L[K>>16]-Z[W&F]-L[W>>16]+int(z*(24-c-e)/96)
-   return-v if s else v
-  if d<0:d=0
-  u0=q<16 and g<365;tk=(b,w,k,s)if u0 else(b,w,k,s,q,g);e=T.get(tk);tm=e[3]if e else-1
-  if e and p and e[0]>=d:
-   v=e[2]+p*((e[2]<-9e4)-(e[2]>9e4))
-   if(1,v>=t,v<=a)[e[1]]:return v
-  o,cr=[],CR[s]
+m,k,J=[],[],[[],[],[]]
+for i in range(32):
+ r=i>>2;f=(i&3)<<1|r&1;m+=[(0,0,2,4,7,11,16,0)[r]+(1<r<6 and 1<f<6)*3-(f in(0,7))+(r<1)*((f in(2,6))*8+(f==4)*4)];k+=[3*(min(f,7-f)+min(r,7-r))-6]
+ a,b=[[(B[(r+d)<<2|(f+c)>>1],l:=x<<2|y>>1,B[l])for c in(-1,1)if 0<=(x:=r+2*d)<8 and 0<=(y:=f+2*c)<8]for d in(1,-1)]
+ J[0]+=a,;J[1]+=b,;J[2]+=a+b,
+P,Q,S,W,G,H=map(mk,(m[:16],m[16:],m[:15:-1],m[15::-1],k[:16],k[16:]))
+def pp(s):
+ a,d,q=s.split();b=w=k=0
+ for i,c in enumerate(a):b|=(c in"bB")<<i;w|=(c in"wW")<<i;k|=(c in"BW")<<i
+ return b,w,k,d>"b",int(q)
+def pk(s):
+ p=[ord(s[i+1])-49<<2|ord(s[i])-97>>1 for i in range(0,len(s),2)];c=0
+ for a,b in zip(p,p[1:]):
+  if abs((y:=b>>2)-(x:=a>>2))==2:c|=B[(x+y)>>1<<2|((a&3)<<1|x&1)+((b&3)<<1|y&1)>>2]
+ return p[0]|p[-1]<<5|c<<10
+def dj(s,q,t,o,p,c,r,a):
+ h=0
+ for m,l,b in t[q]:
+  if p&m and not o&b:
+   h=1;n=c|m
+   if b&r:
+    if(v:=s|l<<5|n<<10)not in a:a+=[v]
+   else:dj(s,l,t,o^m,p^m,n,r,a)
+ if not h and c and(v:=s|q<<5|c<<10)not in a:a+=[v]
+def ev(b,w,k,s):
+ a,d=C(b),C(w);x,y=b&k,w&k;m,n=b^x,w^y;z=100*(a-d)+30*(C(x)-C(y))
+ return(1,-1)[s]*(z+P[m&F]+Q[m>>16]-S[n&F]-W[n>>16]+G[x&F]+H[x>>16]-G[y&F]-H[y>>16]+int(z*(24-a-d)/96))
+def sr(b,w,k,s,q,g,bg=26000):
+ ka,kb=[0]*99,[0]*99;hi={},{};N=I=X=Y=0
+ def go(b,w,k,s,q,g,d,a,Z,p):
+  nonlocal N,X,Y
+  N+=1
+  if 0<I<=N:X=1;return 0
+  if q>39:return 0
+  if p>94:return ev(b,w,k,s)
+  O=a;z=0;K=(b,w,k,s)if q<16>g-349 else(b,w,k,s,q,g)
+  if d and(e:=T.get(K)):
+   t,f,v,z=e
+   if p and t>=d:
+    if abs(v)>9e4:v+=p if v<0 else-p
+    if f==1:a=max(a,v)
+    elif f>1:Z=min(Z,v)
+    if f<1 or a>=Z:return v
+  o=b|w;E=~o&U;e,u,n=(b,w&k,w)if s else(w,b,b&k);x,y=e&A,e&D
+  j=(u and((E>>5&y)>>4|(E>>4&y)>>3|(E>>4&x)>>5|(E>>3&x)>>4)&u)|(n and((E<<5&x)<<4|(E<<4&x)<<3|(E<<4&y)<<5|(E<<3&y)<<4)&n)
+  if d<1 and not j:
+   if not(((E>>4|E>>3&A|E>>5&D)&u)|((E<<4|E<<3&D|E<<5&A)&n)):return p-M
+   return 0 if g>399 else ev(b,w,k,s)
+  r,l=R[s],[]
   if j:
-   x=j
-   while x:e=x&-x;l=bl(e)-1;x^=e;gj(l,l,J[2 if k&e else s],oc^e,h,0,0 if k&e else cr,o)
+   t=j
+   while t:f=t&-t;c=L(f)-1;t^=f;dj(c,c,J[2]if k&f else J[s],o^f,e,0,0 if k&f else r,l)
   else:
-   for x,dl in zip(qs,(4,3,5,-4,-3,-5)):
-    while x:e=x&-x;l=bl(e)-1;x^=e;o+=l|l+dl<<5,
-  a0,bs,bm,ka,kb,no=a,-M-1,o[0],k0[p],k1[p],len(o);sa=no>1 and tm in o
-  if sa:o.remove(tm);o.insert(0,tm)
-  for i in range(no):
-   if i==sa and no-sa>1:o[sa:]=sorted(o[sa:],key=lambda m:bc(m>>10)*4+bc(m>>10&k)if j else 9e9 if B[m>>5&31]&cr and not k&B[m&31]else 8e9 if m==ka else 7e9 if m==kb else ht[s][m],reverse=1)
-   m=o[i];f,e,c=B[m&31],B[m>>5&31],m>>10;N,V=(b&~c,w^f|e)if s else(b^f|e,w&~c)
-   ic=0 if k&f else e&cr;K=(k&~c^f)|e if k&f else k&~c|ic
-   z=0 if c else q+1;r=p>0<d-2 and not(j or ic)and i>2 and m not in(ka,kb)
-   v=-S(N,V,K,s^1,z,g+1,d-1-r,-a-1,-a,p+1)if i else-S(N,V,K,s^1,z,g+1,d-1,-t,-a,p+1)
-   if i and v>a and(r or v<t)and not ab:v=-S(N,V,K,s^1,z,g+1,d-1,-t,-a,p+1)
-   if ab:return 0
-   if v>bs:bs,bm=v,m
-   if v>a:
-    a=v
-    if a>=t:
-     if not(c or ic):
-      if ka!=m:k1[p],k0[p]=ka,m
-      ht[s][m]+=d*d+1
-     break
-  if not p:rm=bm
-  if not u0 or bs or q+d<38 and g+d<398:T[tk]=d,(bs>=t)+(bs<=a0)*2,bs+p*((bs>9e4)-(bs<-9e4)),bm
-  return bs
- bm=bs=bd=0
+   for t,c in((E>>4&u,4),(E>>3&A&u,3),(E>>5&D&u,5),(E<<4&n,-4),(E<<3&D&n,-3),(E<<5&A&n,-5)):
+    while t:f=t&-t;v=L(f)-1;t^=f;l+=[v|(v+c)<<5]
+   if not l:return p-M
+  if g>399:return 0
+  if not p and len(l)<2:Y=l[0];X=2;return 0
+  x,y,h=ka[p],kb[p],hi[s]
+  if len(l)>1:l.sort(key=lambda m:-9e8 if m==z else-6e8-C(m>>10)if j else-5e8 if~k&B[m&31]and B[m>>5&31]&r else-4e8 if m==x else-3e8 if m==y else-h.get(m,0))
+  V=-M-1;u=l[0];n=d and d-1
+  for i,m in enumerate(l):
+   f,t,c=B[m&31],B[m>>5&31],m>>10;o,E=(b&~c,w^f|t)if s else(b^f|t,w&~c);e=k&~c;w_=0 if k&f else t&r;e=e^f|t if k&f else e|w_;t=0 if c else q+1
+   if i:
+    c=d>2 and p and i>2 and not(j or w_)and m!=x and m!=y
+    v=-go(o,E,e,s^1,t,g+1,n-c,-a-1,-a,p+1)
+    if v>a and(c or v<Z)and not X:v=-go(o,E,e,s^1,t,g+1,n,-Z,-a,p+1)
+   else:v=-go(o,E,e,s^1,t,g+1,n,-Z,-a,p+1)
+   if X:return 0
+   if v>V:
+    V=v;u=m
+    if not p:Y=m
+    if v>a:
+     a=v
+     if a>=Z:
+      if not j:
+       if m!=x:kb[p]=x;ka[p]=m
+       h[m]=h.get(m,0)+d*d+1
+      break
+  if d:
+   if len(T)>2e5:T.clear()
+   T[K]=(d,2 if V<=O else 1 if V>=Z else 0,V+(p if V>9e4 else-p if V<-9e4 else 0),u)
+  return V
+ u=v=c=0
  for d in range(1,65):
-  lm=1e9 if d<2 else bud;v=S(b,w,k,sd,q,gp,d,-M-1,M+1,0)
-  if ab:break
-  bm,bs,bd=rm,v,d
-  if v>9e4 or v<-9e4 and d>=M+v:break
- return bm,bs,bd,nd
-def choose(P,L,G=0):
- if len(L)<2:return L[0]
- s,sd,q=P.split();b=w=k=0
- for i,c in enumerate(s):b|=(c in"bB")<<i;w|=(c in"wW")<<i;k|=(c in"BW")<<i
- bm=search(b,w,k,sd=="w",int(q),G)[0];em={ek(m):m for m in L}
- return em.get(bm)or next((m for x,m in em.items()if x&1023==bm&1023),L[0])
+  I=(d>1)*bg;X=0;r=go(b,w,k,s,q,g,d,-M-1,M+1,0)
+  if X==1:break
+  u=Y;v=r;c=d*(not X)
+  if X or abs(r)>9e4:break
+ return u,v,c,N
+def ch(p,l,g=0):
+ if len(l)<2:return l[0]
+ v=sr(*pp(p),g)[0]
+ return next((m for m in l if pk(m)==v),next((m for m in l if pk(m)&1023==v&1023),l[0]))
 if __name__=="__main__":
  u=os.environ["MAKEFUN_ENV_URL"]
- def pt(p,d):
-  with U.urlopen(u+p,json.dumps(d).encode())as r:return json.load(r)
- while(g:=pt("/game",{}))["status"]!="done":
+ K=lambda p,b:json.load(ur.urlopen(ur.Request(u+p,json.dumps(b).encode(),{"content-type":"application/json"})))
+ while(g:=K("/game",{}))["status"]!="done":
   T.clear()
-  while g["status"]=="your_move":g=pt("/move",{"game":g["game"],"move":choose(g["position"],g["legal_moves"],g["plies"])})
+  while g["status"]=="your_move":g=K("/move",{"game":g["game"],"move":ch(g["position"],g["legal_moves"],g["plies"])})
