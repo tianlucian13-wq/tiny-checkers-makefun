@@ -1,6 +1,12 @@
 # Tiny Checkers Engine
 
-A deterministic English draughts (OpenSpiel rules) engine written in pure Python 3.13 standard library (`main.py`: 4,043 bytes).
+[![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/tianlucian13-wq/tiny-checkers-makefun/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/tianlucian13-wq/tiny-checkers-makefun/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+
+Built for the [make.fun bounty "The strongest checkers engine in 4 KB of Python"](https://make.fun/bounty/tiny-checkers-01-run-20261201).
+
+A deterministic English draughts (OpenSpiel rules) engine written in pure Python 3.13 standard library (`main.py`: 3,625 bytes).
 
 ## Architecture
 - **Representation**: 32-bit integer bitboards for black pieces, white pieces, and kings; moves packed into a single integer (`from | to << 5 | captured_mask << 10`).
